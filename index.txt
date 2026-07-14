@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Green Commute Forest Builder helps you track sustainable travel, save CO₂, and grow a virtual forest.">
+    <meta name="theme-color" content="#1b5e20">
+    <title>Green Commute Forest Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#07120c;
+            --bg2:#0d1f15;
+            --card:#0f2418cc;
+            --card-solid:#10261a;
+            --line:#24452f;
+            --text:#e9f7ef;
+            --muted:#b4d0bf;
+            --green:#57d18b;
+            --green2:#2db36b;
+            --lime:#b6f28d;
+            --gold:#ffd166;
+            --red:#ff7b7b;
+            --shadow:0 18px 50px rgba(0,0,0,.35);
+            --radius:22px;
+        }
+        *{box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{
+            margin:0;
+            font-family:"Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+            color:var(--text);
+            background:
+                radial-gradient(circle at top, rgba(87,209,139,.18), transparent 30%),
+                radial-gradient(circle at 20% 20%, rgba(182,242,141,.10), transparent 24%),
+                linear-gradient(180deg, #08130d 0%, #0a1710 45%, #06100a 100%);
+            min-height:100vh;
+            overflow-x:hidden;
+        }
+        body::before{
+            content:"";
+            position:fixed;
+            inset:0;
+            pointer-events:none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+            background-size:42px 42px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 95%);
+            opacity:.35;
+        }
+        .hero{
+            padding:40px 20px 24px;
+            text-align:center;
+            position:relative;
+        }
+        .hero h1{
+            margin:0;
+            font-family:"Montserrat",sans-serif;
+            font-size:clamp(2rem,5vw,4rem);
+            line-height:1.05;
+            letter-spacing:-.03em;
+        }
+        .hero p{
+            max-width:900px;
+            margin:14px auto 0;
+            color:var(--muted);
+            font-size:1.03rem;
+        }
+        .badge-row{
+            display:flex;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-top:20px;
+        }
+        .badge{
+            padding:10px 14px;
+            border:1px solid var(--line);
+            background:rgba(16,38,26,.72);
+            border-radius:999px;
+            color:var(--muted);
+            backdrop-filter:blur(10px);
+            box-shadow:var(--shadow);
+            font-size:.92rem;
+        }
+        .container{
+            width:min(1180px, calc(100% - 24px));
+            margin:0 auto 24px;
+            display:grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap:18px;
+        }
+        .card{
+            background:linear-gradient(180deg, rgba(16,38,26,.92), rgba(10,24,16,.88));
+            border:1px solid rgba(87,209,139,.15);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            backdrop-filter: blur(14px);
+            overflow:hidden;
+        }
+        .card h2{
+            margin:0 0 14px;
+            font-family:"Montserrat",sans-serif;
+            font-size:1.3rem;
+        }
+        .card-inner{padding:22px}
+        .grid{
+            display:grid;
+            gap:14px;
+        }
+        .input-group label{
+            display:block;
+            margin-bottom:8px;
+            color:var(--muted);
+            font-weight:700;
+            font-size:.95rem;
+        }
+        .input-group input, .input-group select{
+            width:100%;
+            border:1px solid var(--line);
+            background:#08150f;
+            color:var(--text);
+            border-radius:14px;
+            padding:14px 16px;
+            outline:none;
+            font-size:1rem;
+            transition:.2s ease;
+        }
+        .input-group input:focus, .input-group select:focus{
+            border-color:var(--green);
+            box-shadow:0 0 0 4px rgba(87,209,139,.14);
+        }
+        .hint{
+            margin-top:8px;
+            color:#9db7a9;
+            font-size:.9rem;
+        }
+        .actions{
+            display:flex;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-top:18px;
+        }
+        .btn{
+            border:none;
+            border-radius:14px;
+            padding:13px 18px;
+            font-weight:800;
+            font-size:.98rem;
+            cursor:pointer;
+            transition:.2s ease;
+        }
+        .btn:hover{transform:translateY(-1px)}
+        .btn:active{transform:translateY(0)}
+        .primary{
+            background:linear-gradient(135deg, var(--green), var(--green2));
+            color:#082012;
+            flex:1;
+            min-width:180px;
+        }
+        .secondary{
+            background:transparent;
+            color:var(--text);
+            border:1px solid var(--line);
+        }
+        .stats{
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:14px;
+        }
+        .stat{
+            background:rgba(8,21,15,.72);
+            border:1px solid rgba(87,209,139,.12);
+            border-radius:18px;
+            padding:18px;
+        }
+        .stat span{
+            display:block;
+        }
+        .stat-label{
+            color:var(--muted);
+            font-size:.92rem;
+            margin-bottom:8px;
+        }
+        .stat-value{
+            font-family:"Montserrat",sans-serif;
+            font-size:2rem;
+            font-weight:800;
+            line-height:1;
+        }
+        .stat-sub{
+            margin-top:8px;
+            color:#8fb39f;
+            font-size:.88rem;
+        }
+        .forest-wrap{
+            width:min(1180px, calc(100% - 24px));
+            margin:0 auto 30px;
+        }
+        .forest-head{
+            display:flex;
+            justify-content:space-between;
+            align-items:end;
+            gap:16px;
+            margin-bottom:14px;
+            flex-wrap:wrap;
+        }
+        .forest-head p{
+            margin:0;
+            color:var(--muted);
+        }
+        .forest-card{
+            padding:22px;
+        }
+        .forest-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(72px, 1fr));
+            gap:12px;
+            min-height:120px;
+        }
+        .tree{
+            aspect-ratio:1;
+            border-radius:18px;
+            display:grid;
+            place-items:center;
+            font-size:2rem;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(182,242,141,.28), transparent 35%),
+                linear-gradient(180deg, rgba(12,30,20,.95), rgba(8,18,12,.95));
+            border:1px solid rgba(87,209,139,.13);
+            box-shadow:0 10px 30px rgba(0,0,0,.22);
+            animation:pop .35s ease both;
+        }
+        @keyframes pop{
+            from{transform:scale(.7);opacity:0}
+            to{transform:scale(1);opacity:1}
+        }
+        .footer-note{
+            text-align:center;
+            color:#8faf9e;
+            padding:0 20px 28px;
+            font-size:.92rem;
+        }
+        .toast{
+            position:fixed;
+            bottom:18px;
+            left:50%;
+            transform:translateX(-50%) translateY(20px);
+            background:rgba(8,21,15,.96);
+            border:1px solid rgba(87,209,139,.18);
+            color:var(--text);
+            padding:12px 16px;
+            border-radius:999px;
+            box-shadow:var(--shadow);
+            opacity:0;
+            pointer-events:none;
+            transition:.25s ease;
+            z-index:20;
+        }
+        .toast.show{
+            opacity:1;
+            transform:translateX(-50%) translateY(0);
+        }
+        @media (max-width: 900px){
+            .container{grid-template-columns:1fr}
+        }
+        @media (max-width: 640px){
+            .stats{grid-template-columns:1fr}
+            .card-inner,.forest-card{padding:18px}
+            .hero{padding-top:28px}
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <h1>🌳 Green Commute Forest Builder</h1>
+        <p>Track sustainable travel, estimate CO₂ saved, and grow a beautiful forest while supporting SDG 11: sustainable cities and communities.</p>
+        <div class="badge-row">
+            <div class="badge">♻️ CO₂ savings tracker</div>
+            <div class="badge">🌲 Forest growth rewards</div>
+            <div class="badge">💾 Auto-saved progress</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <div class="card-inner">
+                <h2>Log Your Commute</h2>
+                <div class="grid">
+                    <div class="input-group">
+                        <label for="distance">Distance Traveled (km)</label>
+                        <input type="number" id="distance" min="0" step="0.1" placeholder="e.g. 5.5" value="5">
+                        <div class="hint">Enter the one-way or total trip distance you want to log.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="transport">Transport Mode</label>
+                        <select id="transport">
+                            <option value="walk">🚶 Walking</option>
+                            <option value="bike">🚴 Bicycling</option>
+                            <option value="bus">🚌 Public Bus</option>
+                            <option value="car" selected>🚗 Single Car (Baseline)</option>
+                        </select>
+                    </div>
+
+                    <div class="actions">
+                        <button id="log-btn" class="btn primary">Log Commute</button>
+                        <button id="reset-btn" class="btn secondary">Reset Forest</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-inner">
+                <h2>Your Eco Dashboard</h2>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Total Distance</span>
+                        <span id="stat-distance" class="stat-value">0</span>
+                        <div class="stat-sub">km traveled responsibly</div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">CO₂ Saved</span>
+                        <span id="stat-co2" class="stat-value">0</span>
+                        <div class="stat-sub">kg reduced from baseline</div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Trees Earned</span>
+                        <span id="stat-trees" class="stat-value">0</span>
+                        <div class="stat-sub">virtual trees planted</div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Trips Logged</span>
+                        <span id="stat-trips" class="stat-value">0</span>
+                        <div class="stat-sub">commutes recorded</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section class="forest-wrap">
+        <div class="card forest-card">
+            <div class="forest-head">
+                <div>
+                    <h2 style="margin-bottom:8px;">Your Growing Virtual Forest</h2>
+                    <p>Every 1 kg of CO₂ saved grows 1 tree. Keep commuting green to expand the forest.</p>
+                </div>
+            </div>
+            <div id="forest-container" class="forest-grid" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <p class="footer-note">Tip: walking and biking save the most CO₂, while bus still performs better than driving alone.</p>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        const STORAGE_KEY = "green-commute-forest-v1";
+
+        const co2Factors = {
+            walk: 0,
+            bike: 0,
+            bus: 0.089,
+            car: 0.21
+        };
+
+        const treeEmojis = ["🌱","🌿","🌳","🪴","🌲","🍃"];
+
+        const els = {
+            distance: document.getElementById("distance"),
+            transport: document.getElementById("transport"),
+            logBtn: document.getElementById("log-btn"),
+            resetBtn: document.getElementById("reset-btn"),
+            statDistance: document.getElementById("stat-distance"),
+            statCo2: document.getElementById("stat-co2"),
+            statTrees: document.getElementById("stat-trees"),
+            statTrips: document.getElementById("stat-trips"),
+            forest: document.getElementById("forest-container"),
+            toast: document.getElementById("toast")
+        };
+
+        const state = loadState();
+
+        function loadState() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+                    totalDistance: 0,
+                    totalCo2: 0,
+                    trips: 0
+                };
+            } catch {
+                return { totalDistance: 0, totalCo2: 0, trips: 0 };
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function format(n) {
+            return Number(n).toFixed(n < 10 ? 1 : 0);
+        }
+
+        function showToast(message) {
+            els.toast.textContent = message;
+            els.toast.classList.add("show");
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+        }
+
+        function render() {
+            const trees = Math.floor(state.totalCo2);
+            els.statDistance.textContent = format(state.totalDistance);
+            els.statCo2.textContent = format(state.totalCo2);
+            els.statTrees.textContent = trees;
+            els.statTrips.textContent = state.trips;
+
+            els.forest.innerHTML = "";
+            const count = Math.max(trees, 0);
+            for (let i = 0; i < count; i++) {
+                const tree = document.createElement("div");
+                tree.className = "tree";
+                tree.textContent = treeEmojis[i % treeEmojis.length];
+                tree.title = `Tree #${i + 1}`;
+                els.forest.appendChild(tree);
+            }
+
+            if (count === 0) {
+                const empty = document.createElement("div");
+                empty.style.color = "#8fb39f";
+                empty.style.padding = "10px 2px";
+                empty.textContent = "Your forest is empty. Log a green commute to start growing it.";
+                els.forest.appendChild(empty);
+            }
+        }
+
+        function logCommute() {
+            const distance = Number(els.distance.value);
+            const mode = els.transport.value;
+
+            if (!Number.isFinite(distance) || distance <= 0) {
+                showToast("Please enter a valid distance greater than 0.");
+                els.distance.focus();
+                return;
+            }
+
+            const saved = distance * (co2Factors.car - co2Factors[mode]);
+            const gained = Math.max(0, saved);
+
+            state.totalDistance += distance;
+            state.totalCo2 += gained;
+            state.trips += 1;
+
+            saveState();
+            render();
+
+            showToast(`${mode === "walk" ? "Walking" : mode === "bike" ? "Biking" : mode === "bus" ? "Bus trip" : "Car trip"} logged. +${format(gained)} kg CO₂ saved.`);
+            els.distance.value = "";
+            els.distance.focus();
+        }
+
+        function resetForest() {
+            if (!confirm("Reset all saved progress?")) return;
+            state.totalDistance = 0;
+            state.totalCo2 = 0;
+            state.trips = 0;
+            saveState();
+            render();
+            showToast("Forest reset successfully.");
+        }
+
+        els.logBtn.addEventListener("click", logCommute);
+        els.resetBtn.addEventListener("click", resetForest);
+        els.distance.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") logCommute();
+        });
+
+        render();
+    </script>
+</body>
+</html>
